@@ -11,25 +11,30 @@
         Final Project: Results of the Analysis
     </header>
     <main>
-        <h2>Results for the image : {{ image }}</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>Results for the image : {{ image }}</h2>
+            <a href="{{ url_for('download_csv') }}" class="button">Download CSV</a>
+        </div>
         <table>
             <thead>
                 <tr>
                     <th>Image</th>
-                    <th>Component</th>
-                    <th>Area</th>
+                    <th>Component area</th>
+                    <th>Image area</th>
                     <th>Void%</th>
-                    <th>Max.Void%</th>
+                    <th>Confidence</th>
+                    <th>Annotated</th>
                 </tr>
             </thead>
             <tbody>
                 {% for row in data %}
                 <tr>
                     <td>{{ row.Image }}</td>
-                    <td>{{ row.Component }}</td>
-                    <td>{{ row.Area }}</td>
+                    <td>{{ row.ComponentArea }}</td>
+                    <td>{{ row.ImageArea }}</td>
                     <td>{{ row.VoidPercentage }}</td>
-                    <td>{{ row.MaxVoidPercentage }}</td>
+                    <td>{{ row.Confidence }}</td>
+                    <td>{% if row.AnnotatedImage %}<a href="{{ url_for('uploaded_file', filename=row.AnnotatedImage) }}" target="_blank">View</a>{% else %}-{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -38,6 +43,20 @@
             <h2>Image analyzed</h2>
             <img src="{{ image_url }}" alt="Image téléchargée" class="uploaded-image">
         </div>
+
+        {% set annotated = None %}
+        {% for row in data %}
+            {% if row.Image == image %}
+                {% set annotated = row.AnnotatedImage %}
+            {% endif %}
+        {% endfor %}
+
+        {% if annotated %}
+        <div class="image-container">
+            <h2>Annotated image</h2>
+            <img src="{{ url_for('uploaded_file', filename=annotated) }}" alt="Annotated image" class="uploaded-image">
+        </div>
+        {% endif %}
         
         <a href="/" class="button">Analyze another image</a>
     </main>
